@@ -1,0 +1,23 @@
+{
+  "name": "nextap",
+  "version": "1.0.0",
+  "description": "Nextap Inventory Management System",
+  "main": "nextap-server.js",
+  "engines": {
+    "node": "20.x"
+  },
+  "scripts": {
+    "start": "node nextap-server.js"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "csv-writer": "^1.6.0",
+    "ejs": "^3.1.9",
+    "ejs-mate": "^4.0.0",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "multer": "^2.0.2",
+    "openai": "^4.104.0",
+    "sqlite3": "^5.1.6"
+  }
+}

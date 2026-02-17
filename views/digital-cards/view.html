@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البطاقة الذكية | NEXTAP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { margin: 0; background: #000; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; height: 100vh; color: #fff; overflow: hidden; }
+        .wrapper { width: 100%; max-width: 500px; height: 100vh; position: relative; }
+        .bg { position: absolute; top:0; left:0; width:100%; height:100%; background-size: cover; background-position: center; z-index:0; transition: 0.5s; }
+        .overlay { position: absolute; top:0; left:0; width:100%; height:100%; z-index:1; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        .content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; align-items: center; padding: 60px 20px; text-align: center; animation: slideUp 0.8s ease-out; }
+        .pfp { width: 130px; height: 130px; object-fit: cover; margin-bottom: 20px; border: 4px solid #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .social-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 25px; width: 100%; }
+        .social-item { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 22px; transition: 0.3s; }
+        .save-btn { margin-top: auto; width: 100%; padding: 18px; border: none; font-weight: bold; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div id="vBg" class="bg"></div>
+        <div id="vOverlay" class="overlay"></div>
+        <div class="content">
+            <img src="" id="vPfp" class="pfp">
+            <h1 id="vName" style="margin:0; font-size:30px;"></h1>
+            <p id="vJob" style="margin:5px 0; opacity:0.8;"></p>
+            <div id="vSocial" class="social-grid"></div>
+            <button id="vBtn" class="save-btn"><i class="fas fa-user-plus"></i> حفظ في الهاتف</button>
+            <p style="font-size:11px; margin-top:30px; opacity:0.4;">POWERED BY NEXTAP</p>
+        </div>
+    </div>
+    <script>
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const dataRaw = params.get('data');
+            if (dataRaw) {
+                const data = JSON.parse(decodeURIComponent(escape(atob(dataRaw))));
+                document.getElementById('vBg').style.backgroundImage = `url(${data.bg || data.imgs?.bg})`;
+                document.getElementById('vOverlay').style.backgroundColor = `rgba(0,0,0,${data.over || data.op || 0.5})`;
+                document.getElementById('vPfp').src = data.pfp || data.imgs?.pfp;
+                document.getElementById('vPfp').style.borderRadius = data.rad || '20px';
+                document.getElementById('vName').innerText = data.name;
+                document.getElementById('vJob').innerText = data.job;
+                document.getElementById('vBtn').style.backgroundColor = data.main || '#4f46e5';
+                document.getElementById('vBtn').style.borderRadius = data.rad || '20px';
+                document.getElementById('vSocial').innerHTML = (data.links || []).map(l => `
+                    <a href="${l.url}" class="social-item" style="background:${data.iBg || '#fff'}; color:${data.iColor || data.main}; border-radius:${data.rad || '50%'}">
+                        <i class="fab ${l.icon} ${l.icon === 'fa-globe' ? 'fas' : ''}"></i>
+                    </a>`).join('');
+            }
+        } catch (e) { console.error("Error loading card data", e); }
+    </script>
+</body>
+</html>

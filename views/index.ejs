@@ -1,0 +1,150 @@
+<% layout("layout") %>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card dashboard-card border-start border-primary border-4 h-100">
+            <div class="card-body text-center">
+                <div class="fs-1 mb-2">🛒</div>
+                <h6 class="text-muted mb-1">إجمالي المشتريات</h6>
+                <h3 class="fw-bold mb-0"><%= currency %> <%= stats.totalPurchases %></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card dashboard-card border-start border-success border-4 h-100">
+            <div class="card-body text-center">
+                <div class="fs-1 mb-2">💰</div>
+                <h6 class="text-muted mb-1">إجمالي المبيعات</h6>
+                <h3 class="fw-bold mb-0"><%= currency %> <%= stats.totalSales %></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card dashboard-card border-start border-info border-4 h-100">
+            <div class="card-body text-center">
+                <div class="fs-1 mb-2">📈</div>
+                <h6 class="text-muted mb-1">الربح المتوقع</h6>
+                <h3 class="fw-bold mb-0"><%= currency %> <%= stats.profit %></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card dashboard-card border-start border-warning border-4 h-100">
+            <div class="card-body text-center">
+                <div class="fs-1 mb-2">📋</div>
+                <h6 class="text-muted mb-1">طلبات قيد التحضير</h6>
+                <h3 class="fw-bold mb-0"><%= stats.pendingPrep %></h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">📊 توزيع المخزون</div>
+            <div class="card-body">
+                <canvas id="stockChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">🔔 آخر المبيعات</div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <% if (stats.recentSales.length > 0) { %>
+                        <% stats.recentSales.forEach(sale => { %>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span><%= sale.product %> - <%= sale.customerName %></span>
+                                <span class="badge bg-primary rounded-pill">JOD <%= (sale.quantity * sale.price).toFixed(2) %></span>
+                            </li>
+                        <% }); %>
+                    <% } else { %>
+                        <li class="list-group-item text-center">لا توجد مبيعات حديثة لعرضها.</li>
+                    <% } %>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="dashboard-section-title">إدارة النظام</h2>
+<div class="row mb-4">
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <a href="/purchases" class="btn btn-primary w-100 py-3 d-flex flex-column align-items-center justify-content-center">
+            <span class="icon mb-2">🛒</span>
+            <span>المشتريات</span>
+        </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <a href="/sales" class="btn btn-primary w-100 py-3 d-flex flex-column align-items-center justify-content-center">
+            <span class="icon mb-2">💰</span>
+            <span>المبيعات</span>
+        </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <a href="/stock" class="btn btn-primary w-100 py-3 d-flex flex-column align-items-center justify-content-center">
+            <span class="icon mb-2">📦</span>
+            <span>المخزون</span>
+        </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <a href="/prep" class="btn btn-primary w-100 py-3 d-flex flex-column align-items-center justify-content-center">
+            <span class="icon mb-2">📋</span>
+            <span>طلبات التحضير</span>
+        </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <a href="/digital-cards" class="btn btn-primary w-100 py-3 d-flex flex-column align-items-center justify-content-center">
+            <span class="icon mb-2">📇</span>
+            <span>البطاقات الرقمية</span>
+        </a>
+    </div>
+    <% if (user.role === 'admin') { %>
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <a href="/users" class="btn btn-primary w-100 py-3 d-flex flex-column align-items-center justify-content-center">
+            <span class="icon mb-2">👥</span>
+            <span>إدارة المستخدمين</span>
+        </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <a href="/settings" class="btn btn-primary w-100 py-3 d-flex flex-column align-items-center justify-content-center">
+            <span class="icon mb-2">⚙️</span>
+            <span>الإعدادات</span>
+        </a>
+    </div>
+    <% } %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    fetch("/api/chart-data")
+        .then(res => res.json())
+        .then(data => {
+            const ctx = document.getElementById("stockChart").getContext("2d");
+            new Chart(ctx, {
+                type: "doughnut",
+                data: {
+                    labels: data.stockLabels,
+                    datasets: [{
+                        data: data.stockValues,
+                        backgroundColor: ["#007bff", "#28a745", "#ffc107", "#dc3545", "#6c757d"],
+                        borderWidth: 1
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    plugins: { 
+                        legend: { 
+                            position: "bottom" 
+                        }
+                    }
+                }
+            });
+        });
+
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/assets/service-worker.js");
+    }
+</script>

@@ -1,0 +1,48 @@
+<% layout("layout") %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3">البطاقات الرقمية</h1>
+    <a href="/digital-cards/create" class="btn btn-primary">+ إضافة بطاقة جديدة</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <% if (cards && cards.length > 0) { %>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>المسمى الوظيفي</th>
+                            <th>الرابط المختصر (Slug)</th>
+                            <th>تاريخ الإنشاء</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% cards.forEach(card => { %>
+                            <tr>
+                                <td><%= card.name %></td>
+                                <td><%= card.title %></td>
+                                <td><a href="/c/<%= card.slug %>" target="_blank"><%= card.slug %></a></td>
+                                <td><%= new Date(card.created_at).toLocaleDateString("ar-SA") %></td>
+                                <td>
+                                    <a href="/digital-cards/edit/<%= card.id %>" class="btn btn-sm btn-outline-primary">تعديل</a>
+                                    <form action="/digital-cards/delete" method="POST" class="d-inline" onsubmit="return confirm(\'هل أنت متأكد من حذف هذه البطاقة؟\');">
+                                        <input type="hidden" name="id" value="<%= card.id %>">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">حذف</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        <% } else { %>
+            <div class="text-center py-5">
+                <p class="text-muted">لا توجد بطاقات رقمية لعرضها حالياً.</p>
+                <a href="/digital-cards/create" class="btn btn-primary">ابدأ بإضافة بطاقتك الأولى</a>
+            </div>
+        <% } %>
+    </div>
+</div>

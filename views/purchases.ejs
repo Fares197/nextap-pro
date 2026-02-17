@@ -1,0 +1,128 @@
+<% layout("layout") %>
+
+<div class="header">
+    <h1>قائمة المشتريات</h1>
+    <div class="buttons">
+        <a href="/export/purchases" class="btn-success">📥 تصدير CSV</a>
+        <button class="btn-primary" onclick="printPDF()">🖨️ طباعة</button>
+    </div>
+</div>
+
+<div class="form-section">
+    <h3>✚ إضافة مشتريات جديدة</h3>
+    <form action="/purchases/add" method="POST">
+        <div class="form-group">
+            <div>
+                <label>اسم المنتج</label>
+                <input type="text" name="product" required>
+            </div>
+            <div>
+                <label>الكمية</label>
+                <input type="number" name="quantity" required>
+            </div>
+            <div>
+                <label>السعر</label>
+                <input type="number" name="price" step="0.01" required>
+            </div>
+            <div>
+                <label>التاريخ</label>
+                <input type="date" name="date" required>
+            </div>
+        </div>
+        <button type="submit" class="btn-primary">✚ إضافة</button>
+    </form>
+</div>
+
+<div class="search-filter">
+    <input type="text" id="searchInput" placeholder="🔍 ابحث عن منتج..." onkeyup="filterTable()">
+</div>
+
+<% if (purchases.length > 0) { %>
+    <table id="purchasesTable">
+        <thead>
+            <tr>
+                <th>المنتج</th>
+                <th>الكمية</th>
+                <th>السعر</th>
+                <th>التاريخ</th>
+                <th>الإجمالي</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% purchases.forEach(p => { %>
+                <tr data-id="<%= p.id %>">
+                    <td><input type="text" class="editable" data-field="product" value="<%= p.product %>"></td>
+                    <td><input type="number" class="editable" data-field="quantity" value="<%= p.quantity %>"></td>
+                    <td><input type="number" class="editable" data-field="price" step="0.01" value="<%= p.price %>"></td>
+                    <td><input type="date" class="editable" data-field="date" value="<%= p.date %>"></td>
+                    <td><strong>JOD <%= (p.quantity * p.price).toFixed(2) %></strong></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-danger" onclick="deleteRow(<%= p.id %>, '/purchases/delete')">حذف</button>
+                        </div>
+                    </td>
+                </tr>
+            <% }); %>
+        </tbody>
+    </table>
+<% } else { %>
+    <div class="empty-message">
+        <p>لا توجد مشتريات حتى الآن</p>
+        <p style="font-size: 12px; margin-top: 10px;">أضف مشتريات جديدة باستخدام النموذج أعلاه</p>
+    </div>
+<% } %>
+
+<script>
+
+
+    function printPDF() {
+        const table = document.getElementById("purchasesTable");
+        if (!table) {
+            alert("لا توجد بيانات للطباعة");
+            return;
+        }
+        const printWindow = window.open("", "", "height=600,width=800");
+        printWindow.document.write("<html><head><title>فاتورة المشتريات</title>");
+        printWindow.document.write("<style>body { font-family: Arial; direction: rtl; padding: 20px; } .header { display: flex; align-items: center; justify-content: center; margin-bottom: 20px; border-bottom: 2px solid #3498db; padding-bottom: 15px; } .logo { width: 60px; height: 60px; margin-left: 15px; } h2 { text-align: center; color: #2c3e50; margin: 0; } table { width: 100%; border-collapse: collapse; margin-top: 20px; } th { background: #3498db; color: white; padding: 10px; text-align: right; } td { padding: 10px; border-bottom: 1px solid #ddd; text-align: right; } .footer { text-align: center; margin-top: 20px; color: #7f8c8d; font-size: 12px; }</style>");
+        printWindow.document.write("</head><body>");
+        printWindow.document.write("<div class=\"header\"><img src=\"/assets/logo.png\" alt=\"Logo\" class=\"logo\"><h2>فاتورة المشتريات - Nextap (JOD)</h2></div>");
+        printWindow.document.write("<p style=\"text-align: center; color: #555;\">التاريخ: " + new Date().toLocaleDateString("ar-SA") + "</p>");
+        printWindow.document.write("<p style=\"text-align: center; color: #555;\">العملة: JOD</p>");
+        printWindow.document.write(table.outerHTML);
+        printWindow.document.write("<div class=\"footer\"><p>شكراً لتعاملكم معنا</p></div>");
+        printWindow.document.write("</body></html>");
+        printWindow.document.close();
+        printWindow.print();
+    }
+
+    function filterTable() {
+        const input = document.getElementById("searchInput").value.toLowerCase();
+        const table = document.getElementById("purchasesTable");
+        if (!table) return;
+        const rows = table.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+        for (let row of rows) {
+            const product = row.querySelector("input[data-field=\"product\"]").value.toLowerCase();
+            row.style.display = product.includes(input) ? "" : "none";
+        }
+    }
+
+    document.querySelectorAll(".editable").forEach(input => {
+        input.addEventListener("change", function() {
+            const row = this.closest("tr");
+            const id = row.dataset.id;
+            const field = this.dataset.field;
+            const value = this.value;
+
+            fetch("/purchases/update", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, field, value })
+            }).then(res => res.json()).then(data => {
+                if (data.success) {
+                    console.log("تم التحديث بنجاح");
+                }
+            });
+        });
+    });
+</script>

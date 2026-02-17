@@ -1,0 +1,122 @@
+<% layout("layout") %>
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-gradient-primary text-white py-3" style="background: linear-gradient(45deg, #4e73df, #224abe);">
+                    <h4 class="mb-0 text-center">✨ تصميم بطاقة رقمية احترافية</h4>
+                </div>
+                <div class="card-body p-4 p-lg-5">
+                    <% if (typeof error !== 'undefined' && error) { %>
+                        <div class="alert alert-danger border-0 shadow-sm"><%= error %></div>
+                    <% } %>
+
+                    <form action="/digital-cards/create" method="POST" enctype="multipart/form-data">
+                        <div class="row g-4">
+                            <!-- المعلومات الأساسية -->
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3 text-primary"><i class="fas fa-user-circle me-2"></i>المعلومات الأساسية</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">الاسم الكامل</label>
+                                <input type="text" name="name" class="form-control form-control-lg shadow-sm" required placeholder="مثال: فارس القحطاني">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">المسمى الوظيفي</label>
+                                <input type="text" name="title" class="form-control form-control-lg shadow-sm" required placeholder="مثال: مدير المشتريات">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">الرابط المختصر (Slug)</label>
+                                <div class="input-group input-group-lg shadow-sm">
+                                    <span class="input-group-text bg-light">nextap.im/c/</span>
+                                    <input type="text" name="slug" class="form-control" required placeholder="fares-k" pattern="[a-z0-9\-]+">
+                                </div>
+                                <div class="form-text">أحرف إنجليزية صغيرة، أرقام، وشرطات فقط.</div>
+                            </div>
+
+                            <!-- الصور والوسائط -->
+                            <div class="col-12 mt-5">
+                                <h5 class="border-bottom pb-2 mb-3 text-primary"><i class="fas fa-image me-2"></i>الصور والوسائط (من جهازك)</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">الصورة الشخصية</label>
+                                <input type="file" name="profile_image" class="form-control shadow-sm" accept="image/*">
+                                <div class="form-text">اختر صورة مربعة للحصول على أفضل نتيجة.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">صورة الخلفية (Cover)</label>
+                                <input type="file" name="cover_image" class="form-control shadow-sm" accept="image/*">
+                            </div>
+
+                            <!-- معلومات الاتصال -->
+                            <div class="col-12 mt-5">
+                                <h5 class="border-bottom pb-2 mb-3 text-primary"><i class="fas fa-address-book me-2"></i>معلومات الاتصال والروابط</h5>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">رقم الهاتف</label>
+                                <input type="tel" name="phone" class="form-control shadow-sm" placeholder="+966 50 000 0000">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">البريد الإلكتروني</label>
+                                <input type="email" name="email" class="form-control shadow-sm" placeholder="name@example.com">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">الموقع الإلكتروني</label>
+                                <input type="url" name="website" class="form-control shadow-sm" placeholder="https://example.com">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">LinkedIn</label>
+                                <input type="text" name="linkedin" class="form-control shadow-sm" placeholder="username">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Instagram</label>
+                                <input type="text" name="instagram" class="form-control shadow-sm" placeholder="username">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Twitter (X)</label>
+                                <input type="text" name="twitter" class="form-control shadow-sm" placeholder="username">
+                            </div>
+
+                            <!-- التخصيص المتقدم -->
+                            <div class="col-12 mt-5">
+                                <h5 class="border-bottom pb-2 mb-3 text-primary"><i class="fas fa-paint-brush me-2"></i>التخصيص والأنيميشن</h5>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">القالب</label>
+                                <select name="template" class="form-select shadow-sm">
+                                    <option value="modern">Modern (عصري)</option>
+                                    <option value="glass">Glassmorphism (زجاجي)</option>
+                                    <option value="dark">Dark Luxury (فخم داكن)</option>
+                                    <option value="minimal">Minimalist (بسيط)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">نوع الأنيميشن</label>
+                                <select name="animation_type" class="form-select shadow-sm">
+                                    <option value="fade-in">Fade In (ظهور تدريجي)</option>
+                                    <option value="slide-up">Slide Up (انزلاق للأعلى)</option>
+                                    <option value="zoom-in">Zoom In (تكبير)</option>
+                                    <option value="bounce">Bounce (ارتداد)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">لون السمة</label>
+                                <input type="color" name="theme_color" class="form-control form-control-color w-100 shadow-sm" value="#4e73df">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">نبذة تعريفية</label>
+                                <textarea name="bio" class="form-control shadow-sm" rows="3" placeholder="تحدث عن نفسك أو شركتك باختصار..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-5">
+                            <button type="submit" class="btn btn-primary btn-lg shadow">🚀 إنشاء ونشر البطاقة الرقمية</button>
+                            <a href="/digital-cards" class="btn btn-link text-muted">العودة للوحة التحكم</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

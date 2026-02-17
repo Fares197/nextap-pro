@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nextap - <%= typeof title !== 'undefined' ? title : 'نظام إدارة' %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="/assets/chatbot.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <%- include("navbar") %>
+    <main class="container mt-4">
+        <%- body %>
+    </main>
+
+    <!-- Chatbot UI -->
+    <div id="chatbot-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000;">
+        <button id="chatbot-toggle" class="btn btn-primary rounded-circle shadow-lg">
+            💬
+        </button>
+        <div id="chatbot-window" class="card shadow-lg d-none" style="position: absolute; bottom: 70px; right: 0; width: 350px; height: 450px; display: flex; flex-direction: column;">
+            <div class="card-header text-white d-flex justify-content-between align-items-center">
+                <span>مساعد Nextap الذكي</span>
+                <button type="button" class="btn-close btn-close-white" id="chatbot-close"></button>
+            </div>
+            <div id="chatbot-messages" class="card-body overflow-auto p-3" style="flex-grow: 1;">
+                <div class="mb-2 text-start">
+                    <span class="badge bg-secondary p-2 text-wrap">مرحباً! كيف يمكنني مساعدتك في إدارة المخزن اليوم؟</span>
+                </div>
+            </div>
+            <div class="card-footer p-2">
+                <div class="input-group">
+                    <input type="text" id="chatbot-input" class="form-control" placeholder="اسأل عن المخزن...">
+                    <button class="btn btn-primary" id="chatbot-send">إرسال</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/script.js"></script>
+    <script src="/assets/chatbot.js"></script>
+</body>
+</html>

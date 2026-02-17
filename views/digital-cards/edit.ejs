@@ -1,0 +1,123 @@
+<% layout("layout") %>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0 rounded-3">
+                <div class="card-header bg-warning text-dark py-3">
+                    <h4 class="mb-0">✏️ تعديل البطاقة الرقمية: <%= card.name %></h4>
+                </div>
+                <div class="card-body p-4">
+                    <form action="/digital-cards/edit/<%= card.id %>" method="POST" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">الاسم الكامل</label>
+                                <input type="text" name="name" class="form-control" required value="<%= card.name %>">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">المسمى الوظيفي</label>
+                                <input type="text" name="title" class="form-control" required value="<%= card.title %>">
+                            </div>
+                        </div>
+
+                        <!-- الصور والوسائط -->
+                        <hr>
+                        <h5 class="mb-3 text-primary">🖼️ الصور والوسائط</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">الصورة الشخصية</label>
+                                <% if (card.profile_image) { %>
+                                    <div class="mb-2">
+                                        <img src="<%= card.profile_image %>" alt="صورة شخصية" style="max-width: 100px; border-radius: 10px;">
+                                    </div>
+                                <% } %>
+                                <input type="file" name="profile_image" class="form-control" accept="image/*">
+                                <small class="text-muted">اترك الحقل فارغاً للاحتفاظ بالصورة الحالية.</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">صورة الخلفية (Cover)</label>
+                                <% if (card.cover_image) { %>
+                                    <div class="mb-2">
+                                        <img src="<%= card.cover_image %>" alt="صورة خلفية" style="max-width: 100%; max-height: 100px; border-radius: 10px;">
+                                    </div>
+                                <% } %>
+                                <input type="file" name="cover_image" class="form-control" accept="image/*">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">نبذة تعريفية</label>
+                            <textarea name="bio" class="form-control" rows="3"><%= card.bio %></textarea>
+                        </div>
+
+                        <hr>
+                        <h5 class="mb-3 text-primary">📞 معلومات الاتصال</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">رقم الهاتف</label>
+                                <input type="tel" name="phone" class="form-control" value="<%= card.phone %>">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">البريد الإلكتروني</label>
+                                <input type="email" name="email" class="form-control" value="<%= card.email %>">
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">الموقع الإلكتروني</label>
+                                <input type="url" name="website" class="form-control" value="<%= card.website %>">
+                            </div>
+                        </div>
+
+                        <hr>
+                        <h5 class="mb-3 text-primary">🌐 وسائل التواصل الاجتماعي</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">LinkedIn</label>
+                                <input type="text" name="linkedin" class="form-control" value="<%= card.linkedin %>">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Instagram</label>
+                                <input type="text" name="instagram" class="form-control" value="<%= card.instagram %>">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Twitter (X)</label>
+                                <input type="text" name="twitter" class="form-control" value="<%= card.twitter %>">
+                            </div>
+                        </div>
+
+                        <hr>
+                        <h5 class="mb-3 text-primary">🎨 التصميم والقالب والأنيميشن</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">اختر القالب</label>
+                                <select name="template" class="form-select" required>
+                                    <option value="modern" <% if (card.template === 'modern') { %>selected<% } %>>Modern (عصري)</option>
+                                    <option value="glass" <% if (card.template === 'glass') { %>selected<% } %>>Glassmorphism (زجاجي)</option>
+                                    <option value="dark" <% if (card.template === 'dark') { %>selected<% } %>>Dark Luxury (فخم داكن)</option>
+                                    <option value="minimal" <% if (card.template === 'minimal') { %>selected<% } %>>Minimalist (بسيط)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">نوع الأنيميشن</label>
+                                <select name="animation_type" class="form-select">
+                                    <option value="fade-in" <% if (card.animation_type === 'fade-in') { %>selected<% } %>>Fade In (ظهور تدريجي)</option>
+                                    <option value="slide-up" <% if (card.animation_type === 'slide-up') { %>selected<% } %>>Slide Up (انزلاق للأعلى)</option>
+                                    <option value="zoom-in" <% if (card.animation_type === 'zoom-in') { %>selected<% } %>>Zoom In (تكبير)</option>
+                                    <option value="bounce" <% if (card.animation_type === 'bounce') { %>selected<% } %>>Bounce (ارتداد)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">لون السمة</label>
+                                <input type="color" name="theme_color" class="form-control form-control-color w-100" value="<%= card.theme_color || '#4e73df' %>">
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">💾 حفظ التعديلات</button>
+                            <a href="/digital-cards" class="btn btn-light">العودة</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
