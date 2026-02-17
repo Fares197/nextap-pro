@@ -89,13 +89,13 @@ ${filamentInfo || "لا توجد مواد خام مسجلة حالياً."}
 `;
 
         const response = await client.chat.completions.create({
-            model: "gpt-4.1-mini",
+            model: "gpt-4.1-nano",
             messages: [
                 { role: "system", content: systemPrompt },
                 { role: "user", content: message }
             ],
-            temperature: 0.5,
-            max_tokens: 1000
+            temperature: 0.3,
+            max_tokens: 500
         });
 
         return response.choices[0].message.content;
