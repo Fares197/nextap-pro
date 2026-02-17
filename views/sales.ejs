@@ -91,6 +91,7 @@
                     <td><input type="date" class="editable" data-field="date" value="<%= s.date %>"></td>
                     <td>
                         <div class="action-buttons">
+                            <button class="btn-success" onclick="generateInvoice(<%= s.id %>)">📄 فاتورة</button>
                             <button class="btn-danger" onclick="deleteRow(<%= s.id %>, '/sales/delete')">حذف</button>
                         </div>
                     </td>
@@ -126,6 +127,26 @@
         printWindow.document.write("</body></html>");
         printWindow.document.close();
         printWindow.print();
+    }
+
+    function generateInvoice(saleId) {
+        if (!confirm('هل تريد إصدار فاتورة لهذه المبيعة؟')) return;
+        
+        fetch('/invoices/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ saleId })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert('تم إصدار الفاتورة بنجاح: ' + data.invoiceNumber);
+                window.open(data.filePath, '_blank');
+            } else {
+                alert('خطأ: ' + data.error);
+            }
+        })
+        .catch(err => console.error(err));
     }
 
     function filterTable() {

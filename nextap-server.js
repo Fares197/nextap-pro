@@ -7,6 +7,7 @@ const { createObjectCsvWriter } = require('csv-writer');
 const sqlite3 = require('sqlite3').verbose();
 const multer = require('multer');
 const { handleChat } = require('./chatbot-logic');
+const { generateInvoicePDF, generateInvoiceNumber, formatGregorianDate } = require('./invoice-generator');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -347,6 +348,43 @@ app.get('/c/:slug', (req, res) => {
     db.get("SELECT * FROM digital_cards WHERE slug = ?", [slug], (err, card) => {
         if (err || !card) return res.status(404).send('البطاقة غير موجودة');
         res.render(`digital-cards/templates/${card.template || 'modern'}`, { card, layout: false });
+    });
+});
+
+// الفواتير
+app.post('/invoices/generate', isAuthenticated, async (req, res) => {
+    const { saleId } = req.body;
+    
+    db.get("SELECT * FROM sales WHERE id = ?", [saleId], async (err, sale) => {
+        if (err || !sale) return res.status(404).json({ error: 'المبيعة غير موجودة' });
+        
+        try {
+            const invoiceNumber = generateInvoiceNumber();
+            const saleData = {
+                ...sale,
+                date: sale.date || new Date().toISOString()
+            };
+            
+            const result = await generateInvoicePDF(saleData, invoiceNumber);
+            
+            // حفظ بيانات الفاتورة في قاعدة البيانات
+            db.run("INSERT INTO invoices (invoice_number, sale_id, customer_name, customer_phone, product, quantity, price, total, payment_method, created_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [invoiceNumber, saleId, sale.customerName, sale.customerPhone, sale.product, sale.quantity, sale.price, sale.quantity * sale.price, sale.paymentMethod, new Date().toISOString()],
+            (err) => {
+                if (err) console.error(err);
+            });
+            
+            res.json({ success: true, filePath: result.filePath, invoiceNumber: invoiceNumber });
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ error: 'حدث خطأ في الفاتورة' });
+        }
+    });
+});
+
+app.get('/invoices', isAuthenticated, (req, res) => {
+    db.all("SELECT * FROM invoices ORDER BY created_date DESC", (err, rows) => {
+        res.render('invoices', { invoices: rows, user: req.session.user, formatGregorianDate });
     });
 });
 
