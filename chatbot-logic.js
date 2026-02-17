@@ -1,11 +1,18 @@
-const { OpenAI } = require('openai');
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
-// استخدام مفتاح OpenAI من البيئة أو تركه فارغاً ليتم تعيينه لاحقاً
-const client = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY || 'YOUR_OPENAI_API_KEY_HERE'
-});
+// استيراد OpenAI بطريقة آمنة
+let client = null;
+try {
+    const { OpenAI } = require('openai');
+    if (process.env.OPENAI_API_KEY) {
+        client = new OpenAI({
+            apiKey: process.env.OPENAI_API_KEY
+        });
+    }
+} catch (e) {
+    console.warn("OpenAI module not available or API key not set");
+}
 
 const dbPath = path.join(__dirname, 'database.sqlite');
 const db = new sqlite3.Database(dbPath);
@@ -18,23 +25,17 @@ async function getSystemData() {
                 if (err) return reject(err);
                 db.all("SELECT * FROM filament", (err, filament) => {
                     if (err) return reject(err);
-                    // التحقق من وجود جدول الإعدادات وعمود العملة
-                    db.get("SELECT name FROM sqlite_master WHERE type='table' AND name='settings'", (err, table) => {
-                        if (err || !table) {
-                            return resolve({ stock: {}, purchases: purchases || [], sales: sales || [], filament: filament || [], currency: 'JOD' });
-                        }
-                        db.get("SELECT currency FROM settings WHERE id = 1", (err, settings) => {
-                            let stock = {};
-                            if (purchases) purchases.forEach(p => stock[p.product] = (stock[p.product] || 0) + p.quantity);
-                            if (sales) sales.forEach(s => stock[s.product] = (stock[s.product] || 0) - s.quantity);
-                            
-                            resolve({ 
-                                stock, 
-                                purchases: purchases || [], 
-                                sales: sales || [], 
-                                filament: filament || [],
-                                currency: settings ? settings.currency : 'JOD'
-                            });
+                    db.get("SELECT currency FROM settings WHERE id = 1", (err, settings) => {
+                        let stock = {};
+                        if (purchases) purchases.forEach(p => stock[p.product] = (stock[p.product] || 0) + p.quantity);
+                        if (sales) sales.forEach(s => stock[s.product] = (stock[s.product] || 0) - s.quantity);
+                        
+                        resolve({ 
+                            stock, 
+                            purchases: purchases || [], 
+                            sales: sales || [], 
+                            filament: filament || [],
+                            currency: settings ? settings.currency : 'JOD'
                         });
                     });
                 });
@@ -44,13 +45,12 @@ async function getSystemData() {
 }
 
 async function handleChat(message, user) {
-    // التحقق من وجود مفتاح API قبل المحاولة
-    if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === 'YOUR_OPENAI_API_KEY_HERE') {
-        console.error("Missing OPENAI_API_KEY in environment variables.");
-        return "⚠️ عذراً، يبدو أن مفتاح الذكاء الاصطناعي (API Key) غير مفعل في إعدادات السيرفر. يرجى إضافته ليعمل الشات بوت.";
-    }
-
     try {
+        // التحقق من وجود مفتاح OpenAI
+        if (!process.env.OPENAI_API_KEY || !client) {
+            return "⚠️ **مفتاح الذكاء الاصطناعي غير مفعل**\n\nالشات بوت يحتاج إلى مفتاح OpenAI API ليعمل. إذا كنت تستخدم النسخة المحلية، يرجى إضافة المفتاح في ملف `.env`. إذا كنت تستخدم Render أو أي منصة استضافة، أضف `OPENAI_API_KEY` في إعدادات البيئة (Environment Variables).";
+        }
+
         const data = await getSystemData();
         
         const lowStockItems = Object.keys(data.stock).filter(p => data.stock[p] < 5).map(p => `${p}: ${data.stock[p]}`);
@@ -94,16 +94,21 @@ ${filamentInfo || "لا توجد مواد خام مسجلة حالياً."}
                 { role: "system", content: systemPrompt },
                 { role: "user", content: message }
             ],
-            temperature: 0.5
+            temperature: 0.5,
+            max_tokens: 1000
         });
 
         return response.choices[0].message.content;
     } catch (error) {
-        console.error("Chatbot Error:", error);
-        if (error.status === 401) {
-            return "⚠️ مفتاح الذكاء الاصطناعي (API Key) غير صحيح أو منتهي الصلاحية. يرجى تحديثه في إعدادات السيرفر.";
+        console.error("Chatbot Error:", error.message);
+        
+        if (error.status === 401 || error.code === 'invalid_api_key') {
+            return "❌ **مفتاح OpenAI غير صحيح**\n\nالمفتاح المستخدم غير صحيح أو منتهي الصلاحية. يرجى التحقق من إعدادات البيئة.";
+        } else if (error.status === 429) {
+            return "⏳ **تم تجاوز حد الطلبات**\n\nيرجى الانتظار قليلاً قبل محاولة مرة أخرى.";
         }
-        return "عذراً، واجهت مشكلة في معالجة طلبك. يرجى التأكد من اتصال السيرفر بالإنترنت وإعداد مفتاح OpenAI بشكل صحيح.";
+        
+        return "عذراً، واجهت مشكلة تقنية. يرجى التأكد من:\n- اتصال الإنترنت\n- صحة مفتاح OpenAI\n- توفر خدمة OpenAI";
     }
 }
 
